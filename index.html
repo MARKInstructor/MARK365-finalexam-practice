@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARK 365 Final Exam Practice</title>
+<style>
+:root {
+  --ink:#20302b; --muted:#61716b; --paper:#fff; --accent:#3f6f5b;
+  --accent2:#e4efe8; --border:#cfdcd4; --warn:#fff7dc;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink);
+  background:linear-gradient(180deg,#edf5f0,#f8faf9); min-height:100vh; padding:24px;
+}
+.app { max-width:900px; margin:0 auto; }
+header { text-align:center; margin:12px 0 24px; }
+h1 { font-size:clamp(28px,4vw,42px); margin:0 0 8px; }
+.subtitle { color:var(--muted); font-size:17px; line-height:1.5; }
+.card {
+  background:var(--paper); border:1px solid var(--border); border-radius:18px;
+  box-shadow:0 8px 26px rgba(28,62,48,.08); padding:24px; margin-bottom:18px;
+}
+.controls { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; }
+label { display:block; font-weight:700; margin-bottom:6px; }
+select {
+  width:100%; font-size:17px; padding:12px 14px; border-radius:10px;
+  border:1px solid #9eb2a7; background:#fff;
+}
+button {
+  border:0; border-radius:10px; padding:12px 16px; font-size:16px;
+  font-weight:700; cursor:pointer;
+}
+button.primary { background:var(--accent); color:#fff; }
+button.secondary { background:var(--accent2); color:var(--ink); }
+button.ghost { background:#fff; color:var(--ink); border:1px solid var(--border); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.meta {
+  display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  color:var(--muted); font-size:14px; margin-bottom:14px;
+}
+.question {
+  font-size:clamp(24px,3.5vw,34px); line-height:1.35; font-weight:700;
+  min-height:120px; display:flex; align-items:center;
+}
+.actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.progress-wrap { margin-top:16px; }
+.progress-track { height:10px; background:#e6ece8; border-radius:99px; overflow:hidden; }
+.progress-bar { height:100%; background:var(--accent); width:0; transition:width .25s; }
+.privacy { color:var(--muted); font-size:14px; line-height:1.5; max-width:650px; }
+.status { min-height:22px; margin-top:10px; color:var(--muted); font-size:14px; }
+.footer-actions { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+@media(max-width:640px) {
+  body { padding:12px; } .card { padding:18px; } .controls { grid-template-columns:1fr; }
+  .controls button { width:100%; } .actions button { flex:1 1 45%; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <h1>MARK 365 Final Exam Practice</h1>
+  <div class="subtitle">Choose a chapter or draw from the entire pool. Questions are shuffled and will not repeat until you have worked through the selected pool.</div>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <div>
+      <label for="chapterSelect">Choose a study pool</label>
+      <select id="chapterSelect">
+        <option value="ALL">All Chapters</option>
+        <option>Chapter 5 - Attitude Theory and Behaviour Change</option>
+        <option>Chapter 6 - Personality, the Self, and Motivation</option>
+        <option>Chapter 7 - Social Networks and Processes</option>
+        <option>Chapter 8 - Culture</option>
+        <option>Chapter 9 - Patterns of Buyer Behaviour</option>
+      </select>
+    </div>
+    <button class="primary" id="newBtn">Give me a question</button>
+  </div>
+</section>
+
+<section class="card" aria-live="polite">
+  <div class="meta">
+    <span id="chapterLabel">Ready when you are.</span>
+    <span id="remainingLabel"></span>
+  </div>
+  <div class="question" id="questionText">Choose a study pool and click <em>Give me a question</em>.</div>
+
+  <div class="actions">
+    <button class="secondary" id="speakBtn" disabled>🔊 Read aloud</button>
+<button class="primary" id="nextBtn" disabled>Another question</button>
+  </div>
+<div class="status" id="status"></div>
+
+  <div class="progress-wrap">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="footer-actions">
+    <div class="privacy"><strong>Privacy:</strong> Your progress is saved only in this browser on this device. No name, login, answers, or study activity are sent anywhere.</div>
+    <button class="ghost" id="resetBtn">Reset my question history</button>
+  </div>
+</section>
+</main>
+
+<script>
+const QUESTIONS = [{"id": "q1", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the difference between a compensatory and a non-compensatory decision rule?"}, {"id": "q2", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What are the three components of an attitude in the CAB model?"}, {"id": "q3", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is cognitive dissonance? When is it likely to occur?"}, {"id": "q4", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What are the main functions of attitudes?"}, {"id": "q5", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the Elaboration Likelihood Model (ELM)?"}, {"id": "q6", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is Self-Perception Theory, and what does it suggest about how people form attitudes?"}, {"id": "q7", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the Multi-attribute Attitude Model (Fishbein)? What are its three main components?"}, {"id": "q8", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the difference between the central route and the peripheral route to persuasion?"}, {"id": "q9", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is an attitude? What are some of the main characteristics of attitudes?"}, {"id": "q10", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the dilution effect?"}, {"id": "q11", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the Theory of Planned Behaviour (TPB)? What does it add to TRA?"}, {"id": "q12", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "How is an overall attitude score calculated in the Fishbein model?"}, {"id": "q13", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "Explain Balance Theory. What creates balance or imbalance?"}, {"id": "q14", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What are some ways a marketer can try to increase involvement?"}, {"id": "q15", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What are the main strategies a marketer can use to try to change attitudes using the Fishbein model?"}, {"id": "q16", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "What is the Theory of Reasoned Action (TRA)? How does it modify the basic Fishbein model?"}, {"id": "q17", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "Why can adding weak or less relevant information sometimes make a strong argument less persuasive?"}, {"id": "q18", "chapter": "Chapter 5 - Attitude Theory and Behaviour Change", "question": "How does consumer involvement affect which ELM route is likely to be used?"}, {"id": "q19", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is Self-Congruency Theory?"}, {"id": "q20", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the difference between intrinsic and extrinsic motivation?"}, {"id": "q21", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are the five personality dimensions in the Five-Factor Model (OCEAN)?"}, {"id": "q22", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are the three types of motivational conflict?"}, {"id": "q23", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is symbolic consumption?"}, {"id": "q24", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is Expectancy Theory of motivation?"}, {"id": "q25", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is personality? What are some characteristics of personality?"}, {"id": "q26", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the difference between instrumental values and terminal values in Rokeach's model?"}, {"id": "q27", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is a Means-End Chain?"}, {"id": "q28", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are some defence mechanisms people may use when they fail to achieve a goal?"}, {"id": "q29", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is brand personality?"}, {"id": "q30", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is Drive Theory?"}, {"id": "q31", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is psychographic segmentation?"}, {"id": "q32", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are the major levels in Maslow's Hierarchy of Needs?"}, {"id": "q33", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "In Freud's model, what are the id, ego, and superego?"}, {"id": "q34", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the difference between biogenic and psychogenic needs?"}, {"id": "q35", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is MECCAS, and how is it related to Means-End Chains?"}, {"id": "q36", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are acquired motives?"}, {"id": "q37", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the difference between geodemographics and psychographics?"}, {"id": "q38", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What did Ernest Dichter contribute to the study of consumer motivation?"}, {"id": "q39", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is motivation?"}, {"id": "q40", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is meant by a psychographic cluster?"}, {"id": "q41", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are some different aspects of the self?"}, {"id": "q42", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the three-step process in a Means-End Chain?"}, {"id": "q43", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "Give an example of an approach-avoidance conflict."}, {"id": "q44", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is trait theory?"}, {"id": "q45", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "Give an example of an avoidance-avoidance conflict."}, {"id": "q46", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What is the difference between primary and secondary motives?"}, {"id": "q47", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What does Freud's theory suggest about the motives behind some consumer behaviour?"}, {"id": "q48", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "What are some important criticisms or limitations of Maslow's theory?"}, {"id": "q49", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "How might a consumer's self-concept affect the brands, products, or experiences they choose?"}, {"id": "q50", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "Give an example of an approach-approach conflict."}, {"id": "q51", "chapter": "Chapter 6 - Personality, the Self, and Motivation", "question": "How does cognitive dissonance relate to consumer motivation and behaviour?"}, {"id": "q52", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is deindividuation?"}, {"id": "q53", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is an aspirational reference group?"}, {"id": "q54", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is expert power?"}, {"id": "q55", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What happened in the Milgram experiment? What did it demonstrate?"}, {"id": "q56", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is Social Comparison Theory?"}, {"id": "q57", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is the difference between a formal and an informal reference group?"}, {"id": "q58", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is risky shift?"}, {"id": "q59", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is referent power?"}, {"id": "q60", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is word-of-mouth (WOM)? What different types of WOM did we discuss?"}, {"id": "q61", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is a dissociative reference group?"}, {"id": "q62", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is informational influence?"}, {"id": "q63", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is groupthink?"}, {"id": "q64", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is legitimate power?"}, {"id": "q65", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What happened in the Asch conformity experiments? What did they demonstrate?"}, {"id": "q66", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is a reference group?"}, {"id": "q67", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is conformity?"}, {"id": "q68", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is reward power?"}, {"id": "q69", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is the difference between a primary and a secondary reference group?"}, {"id": "q70", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is internalization?"}, {"id": "q71", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is diffusion or abrogation of responsibility?"}, {"id": "q72", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is coercive power?"}, {"id": "q73", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is norming?"}, {"id": "q74", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is social loafing?"}, {"id": "q75", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is a disclaimant reference group?"}, {"id": "q76", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is compliance?"}, {"id": "q77", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is informational power?"}, {"id": "q78", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What are the six types of social power discussed in class?"}, {"id": "q79", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What is normative influence?"}, {"id": "q80", "chapter": "Chapter 7 - Social Networks and Processes", "question": "Why do people compare themselves with others?"}, {"id": "q81", "chapter": "Chapter 7 - Social Networks and Processes", "question": "What happened in the Stanford Prison Experiment? What conclusion is traditionally associated with it?"}, {"id": "q82", "chapter": "Chapter 7 - Social Networks and Processes", "question": "Looking across Asch, Milgram, and Stanford, what do these studies suggest about the effects of groups, authority, roles, and situations on behaviour?"}, {"id": "q83", "chapter": "Chapter 8 - Culture", "question": "What is a subculture?"}, {"id": "q84", "chapter": "Chapter 8 - Culture", "question": "What is uncertainty avoidance?"}, {"id": "q85", "chapter": "Chapter 8 - Culture", "question": "What is enculturation?"}, {"id": "q86", "chapter": "Chapter 8 - Culture", "question": "What is a gift-giving ritual?"}, {"id": "q87", "chapter": "Chapter 8 - Culture", "question": "What is power distance?"}, {"id": "q88", "chapter": "Chapter 8 - Culture", "question": "What are the main components of culture?"}, {"id": "q89", "chapter": "Chapter 8 - Culture", "question": "What is a rite of passage?"}, {"id": "q90", "chapter": "Chapter 8 - Culture", "question": "What is long-term orientation?"}, {"id": "q91", "chapter": "Chapter 8 - Culture", "question": "What is acculturation?"}, {"id": "q92", "chapter": "Chapter 8 - Culture", "question": "What is a possession ritual?"}, {"id": "q93", "chapter": "Chapter 8 - Culture", "question": "Why are subcultures important to marketers?"}, {"id": "q94", "chapter": "Chapter 8 - Culture", "question": "What is individualism versus collectivism?"}, {"id": "q95", "chapter": "Chapter 8 - Culture", "question": "What is a self-gift?"}, {"id": "q96", "chapter": "Chapter 8 - Culture", "question": "What are Hofstede's core societal-value dimensions?"}, {"id": "q97", "chapter": "Chapter 8 - Culture", "question": "What is culture?"}, {"id": "q98", "chapter": "Chapter 8 - Culture", "question": "What is indulgence versus restraint?"}, {"id": "q99", "chapter": "Chapter 8 - Culture", "question": "What is a grooming ritual?"}, {"id": "q100", "chapter": "Chapter 8 - Culture", "question": "What is the difference between enculturation and acculturation?"}, {"id": "q101", "chapter": "Chapter 8 - Culture", "question": "What does Hofstede mean by the masculinity/femininity dimension?"}, {"id": "q102", "chapter": "Chapter 8 - Culture", "question": "What are some ways subcultures can form within a larger culture?"}, {"id": "q103", "chapter": "Chapter 8 - Culture", "question": "What is a cultural ritual?"}, {"id": "q104", "chapter": "Chapter 8 - Culture", "question": "What is a holiday ritual?"}, {"id": "q105", "chapter": "Chapter 8 - Culture", "question": "Why should Hofstede's country scores be used cautiously when trying to understand individual consumers?"}, {"id": "q106", "chapter": "Chapter 8 - Culture", "question": "What are the six types of consumer rituals discussed in class?"}, {"id": "q107", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is the Law of Buyer Moderation?"}, {"id": "q108", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is differentiation?"}, {"id": "q109", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What does FMCG stand for?"}, {"id": "q110", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is the Messy Middle in the consumer journey?"}, {"id": "q111", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is market development?"}, {"id": "q112", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is meant by describing consumers as 'polygamous'?"}, {"id": "q113", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is distinctiveness?"}, {"id": "q114", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is duplication of purchase?"}, {"id": "q115", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is market penetration in the Ansoff Matrix?"}, {"id": "q116", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What are the two main processes - the two Es - in the Messy Middle?"}, {"id": "q117", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is the Pareto Principle?"}, {"id": "q118", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is diversification?"}, {"id": "q119", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is brand loyalty?"}, {"id": "q120", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is empirical research?"}, {"id": "q121", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is the difference between market penetration and market share?"}, {"id": "q122", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What pattern would you expect to see over time among unusually heavy buyers and unusually light buyers?"}, {"id": "q123", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is product development?"}, {"id": "q124", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is Double Jeopardy in buyer behaviour?"}, {"id": "q125", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is centrality?"}, {"id": "q126", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What role can cognitive biases play in the Messy Middle?"}, {"id": "q127", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "Draw or describe the Ansoff Growth Matrix."}, {"id": "q128", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What are some different ways brand loyalty can be defined or measured?"}, {"id": "q129", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "Why is the Law of Buyer Moderation important for marketers interpreting customer data?"}, {"id": "q130", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What are the four growth strategies in the Ansoff Matrix?"}, {"id": "q131", "chapter": "Chapter 9 - Patterns of Buyer Behaviour", "question": "What is the difference between differentiation and distinctiveness?"}];
+const STORAGE_KEY = "mark365_exam_practice_seen_v1";
+
+const chapterSelect = document.getElementById("chapterSelect");
+const questionText = document.getElementById("questionText");
+const chapterLabel = document.getElementById("chapterLabel");
+const remainingLabel = document.getElementById("remainingLabel");
+const status = document.getElementById("status");
+const progressBar = document.getElementById("progressBar");
+const newBtn = document.getElementById("newBtn");
+const nextBtn = document.getElementById("nextBtn");
+const speakBtn = document.getElementById("speakBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+let currentQuestion = null;
+
+function loadSeen() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveSeen(seen) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen]));
+  } catch (e) {
+    status.textContent = "Progress could not be saved in this browser. The tool will still work for this session.";
+  }
+}
+
+function selectedPool() {
+  return chapterSelect.value === "ALL"
+    ? QUESTIONS
+    : QUESTIONS.filter(q => q.chapter === chapterSelect.value);
+}
+
+function updateProgress() {
+  const pool = selectedPool();
+  const seen = loadSeen();
+  const seenCount = pool.filter(q => seen.has(q.id)).length;
+  const remaining = pool.length - seenCount;
+  remainingLabel.textContent = `${remaining} of ${pool.length} questions remaining`;
+  progressBar.style.width = (pool.length ? (seenCount / pool.length) * 100 : 0) + "%";
+}
+
+function showQuestion() {
+  const pool = selectedPool();
+  const seen = loadSeen();
+  const available = pool.filter(q => !seen.has(q.id));
+
+  if (!available.length) {
+    currentQuestion = null;
+    questionText.textContent = "You have worked through every question in this study pool.";
+    chapterLabel.textContent = (chapterSelect.value === "ALL" ? "All Chapters" : chapterSelect.value) + " complete";
+    status.textContent = "Reset your question history when you are ready to begin another round.";
+    speakBtn.disabled = true;
+    nextBtn.disabled = true;
+    updateProgress();
+    return;
+  }
+
+  currentQuestion = available[Math.floor(Math.random() * available.length)];
+  seen.add(currentQuestion.id);
+  saveSeen(seen);
+
+  chapterLabel.textContent = currentQuestion.chapter;
+  questionText.textContent = currentQuestion.question;
+  status.textContent = "";
+
+  speakBtn.disabled = false;
+  nextBtn.disabled = false;
+
+  updateProgress();
+}
+
+function speakCurrentQuestion() {
+  if (!currentQuestion) return;
+
+  if (!("speechSynthesis" in window)) {
+    status.textContent = "Read-aloud is not available in this browser.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(currentQuestion.question);
+  utterance.rate = 0.82;
+  utterance.pitch = 1.0;
+
+  utterance.onstart = () => { status.textContent = "Speaking…"; };
+  utterance.onend = () => { status.textContent = ""; };
+  utterance.onerror = () => {
+    status.textContent = "The question could not be read aloud in this browser.";
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+newBtn.addEventListener("click", showQuestion);
+nextBtn.addEventListener("click", showQuestion);
+speakBtn.addEventListener("click", speakCurrentQuestion);
+
+chapterSelect.addEventListener("change", () => {
+  currentQuestion = null;
+  questionText.innerHTML = "Click <em>Give me a question</em> to begin this study pool.";
+  chapterLabel.textContent = chapterSelect.value === "ALL" ? "All Chapters" : chapterSelect.value;
+  status.textContent = "";
+  speakBtn.disabled = true;
+  nextBtn.disabled = true;
+  updateProgress();
+});
+
+resetBtn.addEventListener("click", () => {
+  const confirmed = confirm("Reset all saved question history on this browser?");
+  if (!confirmed) return;
+
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+
+  currentQuestion = null;
+  questionText.innerHTML = "Your question history has been reset. Click <em>Give me a question</em> to begin.";
+  chapterLabel.textContent = "Progress reset";
+  status.textContent = "";
+  speakBtn.disabled = true;
+  nextBtn.disabled = true;
+  updateProgress();
+});
+
+updateProgress();
+</script>
+</body>
+</html>
